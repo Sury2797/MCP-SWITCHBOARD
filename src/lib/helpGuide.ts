@@ -119,14 +119,14 @@ export const HELP_TOPICS: HelpTopic[] = [
   {
     id: 'settings-and-tunnel-modes',
     category: 'Controls & Budget',
-    title: 'Quick Tunnel vs Permanent Named Tunnel & Port Settings',
+    title: 'Localhost vs Quick Tunnel vs Permanent Named Tunnel',
     summary:
-      'Configure port binding, tunnel persistence, tray behavior, and startup flow inside Switchboard Settings.',
+      'Local IDEs/CLIs use http://127.0.0.1:8000/mcp permanently with no tunnel. Web connectors (Gemini, ChatGPT, Claude) require HTTPS via Quick Tunnel or a real Cloudflare domain.',
     bullets: [
-      'Quick Tunnel creates an instant *.trycloudflare.com URL with zero login — great for ad-hoc sessions (URL rotates each start).',
-      'Permanent Named Tunnel binds a static Cloudflare domain + tunnel token so remote web connectors stay valid forever.',
-      'Local Listener Port defaults to 8000 (auto-fallback up to 8010 if 8000 is occupied by another app).',
-      'Toggle "Open on Welcome / Onboarding screen at launch" anytime if you want every app launch to start in Onboarding.',
+      'Local PC apps (Cursor, VS Code, Antigravity IDE, Claude Code, Codex, Gemini CLI) connect permanently to http://127.0.0.1:8000/mcp — never put localhost into Permanent Domain.',
+      'Quick Tunnel creates an instant *.trycloudflare.com/mcp URL with zero domain or account — ideal if you do not own a domain (rotates on restart; keep Close to system tray ON to keep it live).',
+      'Permanent Named Tunnel requires a real domain you own on Cloudflare DNS routed to 127.0.0.1:8000 — you cannot invent an unowned .com or reuse a trycloudflare.com URL as permanent.',
+      'If Optional Endpoint Bearer Token is set, enter it in Additional settings / Auth headers on web connectors, and leave Local Named Tunnel Name blank when using a Cloudflare Tunnel Token.',
     ],
   },
   {

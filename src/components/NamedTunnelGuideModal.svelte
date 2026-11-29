@@ -83,10 +83,10 @@
           </div>
           <div class="min-w-0">
             <h2 id="tunnel-guide-title" class="text-sm font-semibold text-graphite-950 dark:text-graphite-50 truncate">
-              Permanent Tunnel &amp; One-Time Setup Guide
+              Tunnel &amp; One-Time Setup Guide
             </h2>
             <p class="text-[11px] text-graphite-500 dark:text-graphite-400 truncate">
-              Configure once for all IDEs, CLI agents &amp; web connectors
+              Local IDEs, CLI agents &amp; Web connectors — all doubts answered
             </p>
           </div>
         </div>
@@ -97,16 +97,41 @@
 
       <!-- Body -->
       <div class="flex-1 min-h-0 p-5 space-y-4 overflow-y-auto overscroll-contain text-xs text-graphite-700 dark:text-graphite-300">
-        <!-- Big Picture Banner -->
-        <div class="rounded-xl border border-graphite-200/80 dark:border-white/[0.08] bg-graphite-50/80 dark:bg-white/[0.03] px-4 py-3 leading-relaxed">
-          <p class="font-semibold text-graphite-900 dark:text-graphite-100 mb-1">
-            How one-time setup works
+        <!-- Quick Decision Matrix: Local vs Quick Tunnel vs Permanent Tunnel -->
+        <section class="rounded-xl border border-graphite-200/80 dark:border-white/[0.08] bg-graphite-50/80 dark:bg-white/[0.03] p-4 space-y-2.5">
+          <p class="text-xs font-semibold text-graphite-950 dark:text-graphite-50">
+            Which mode do I need?
           </p>
-          <p class="text-[11px] text-graphite-600 dark:text-graphite-400">
-            Add your MCP servers once inside Switchboard, bind a permanent Cloudflare domain to
-            <code class="font-mono text-graphite-800 dark:text-graphite-200">{localServiceUrl}</code>, and point every client once. After that, only toggle servers ON/OFF here.
-          </p>
-        </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+            <div class="rounded-lg border border-graphite-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-graphite-950/60 p-2.5 space-y-1">
+              <p class="font-semibold text-graphite-900 dark:text-graphite-100">1. Local Apps (This PC)</p>
+              <p class="text-graphite-600 dark:text-graphite-400 leading-relaxed">
+                Cursor, VS Code, Antigravity IDE, Windsurf, Claude Code, Codex, Gemini CLI, Zed, JetBrains.
+              </p>
+              <p class="font-mono text-[10px] text-graphite-800 dark:text-graphite-200 pt-0.5">
+                Already permanent: {localMcpUrl} (no tunnel needed)
+              </p>
+            </div>
+            <div class="rounded-lg border border-graphite-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-graphite-950/60 p-2.5 space-y-1">
+              <p class="font-semibold text-graphite-900 dark:text-graphite-100">2. Quick Tunnel (No Domain)</p>
+              <p class="text-graphite-600 dark:text-graphite-400 leading-relaxed">
+                For Gemini Web, ChatGPT Web, or Claude Web when you don't own a domain.
+              </p>
+              <p class="font-mono text-[10px] text-graphite-800 dark:text-graphite-200 pt-0.5">
+                Instant *.trycloudflare.com/mcp (rotates on restart)
+              </p>
+            </div>
+            <div class="rounded-lg border border-graphite-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-graphite-950/60 p-2.5 space-y-1">
+              <p class="font-semibold text-graphite-900 dark:text-graphite-100">3. Permanent Named Tunnel</p>
+              <p class="text-graphite-600 dark:text-graphite-400 leading-relaxed">
+                Fixed <code class="font-mono">https://</code> URL that never changes for Web &amp; remote clients.
+              </p>
+              <p class="font-mono text-[10px] text-graphite-800 dark:text-graphite-200 pt-0.5">
+                Requires a real domain you own on Cloudflare
+              </p>
+            </div>
+          </div>
+        </section>
 
         <!-- Step 1: Prerequisites -->
         <section class="rounded-xl border border-graphite-200/80 dark:border-white/[0.08] bg-white/60 dark:bg-graphite-950/50 p-4 space-y-2.5">
@@ -117,9 +142,9 @@
             </h3>
           </div>
           <ul class="space-y-1.5 text-[11px] text-graphite-600 dark:text-graphite-400 pl-7 list-disc">
-            <li>A domain managed on <strong class="text-graphite-800 dark:text-graphite-200">Cloudflare</strong> (free account works).</li>
-            <li><strong class="text-graphite-800 dark:text-graphite-200">Node.js 20+</strong> installed (for <code class="font-mono">npx</code> servers; <code class="font-mono">uv</code> is optional for Python servers).</li>
-            <li><strong class="text-graphite-800 dark:text-graphite-200">cloudflared</strong> installed on this machine:</li>
+            <li><strong class="text-graphite-800 dark:text-graphite-200">Node.js 20+</strong> (for <code class="font-mono">npx</code> servers; <code class="font-mono">uv</code> is optional for Python servers).</li>
+            <li><strong class="text-graphite-800 dark:text-graphite-200">For Permanent Named Tunnel only:</strong> a real domain managed on <strong class="text-graphite-800 dark:text-graphite-200">Cloudflare</strong> (free Cloudflare account works).</li>
+            <li><strong class="text-graphite-800 dark:text-graphite-200">cloudflared</strong> installed (only needed when turning HTTPS Tunnel ON):</li>
           </ul>
           <div class="ml-7 flex items-center justify-between gap-2 rounded-lg border border-graphite-200 dark:border-graphite-800 bg-graphite-50 dark:bg-graphite-950 px-3 py-2">
             <code class="font-mono text-[11px] text-graphite-800 dark:text-graphite-200 truncate select-all">
@@ -144,14 +169,14 @@
           <div class="flex items-center gap-2">
             <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-graphite-900 text-[10px] font-bold text-white dark:bg-white dark:text-graphite-950 shrink-0">2</span>
             <h3 class="text-xs font-semibold text-graphite-950 dark:text-graphite-50">
-              Create Permanent Tunnel in Cloudflare
+              Create Permanent Named Tunnel in Cloudflare
             </h3>
           </div>
           <ol class="space-y-1.5 text-[11px] text-graphite-600 dark:text-graphite-400 pl-7 list-decimal leading-relaxed">
             <li>Open <code class="font-mono text-graphite-800 dark:text-graphite-200">one.dash.cloudflare.com</code> → <strong class="text-graphite-800 dark:text-graphite-200">Networks → Tunnels → Create a tunnel → Cloudflared</strong>.</li>
             <li>Name it (e.g. <code class="font-mono">mcp-switchboard</code>) and save. Copy the <strong class="text-graphite-800 dark:text-graphite-200">Tunnel Token</strong> (<code class="font-mono">eyJhIjoi...</code> after <code class="font-mono">--token</code>).</li>
             <li>
-              In <strong class="text-graphite-800 dark:text-graphite-200">Public Hostname</strong>, add a route:
+              In <strong class="text-graphite-800 dark:text-graphite-200">Public Hostname</strong>, pick your real domain from the dropdown and route it to Switchboard:
               <div class="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[10px]">
                 <div class="rounded-md border border-graphite-200 dark:border-graphite-800 bg-graphite-50 dark:bg-graphite-950 px-2 py-1.5">
                   <span class="block text-graphite-400">Subdomain</span>
@@ -159,7 +184,7 @@
                 </div>
                 <div class="rounded-md border border-graphite-200 dark:border-graphite-800 bg-graphite-50 dark:bg-graphite-950 px-2 py-1.5">
                   <span class="block text-graphite-400">Domain</span>
-                  <span class="text-graphite-800 dark:text-graphite-200">yourdomain.com</span>
+                  <span class="text-graphite-800 dark:text-graphite-200">your-real-domain</span>
                 </div>
                 <div class="rounded-md border border-graphite-200 dark:border-graphite-800 bg-graphite-50 dark:bg-graphite-950 px-2 py-1.5">
                   <span class="block text-graphite-400">Type</span>
@@ -173,7 +198,7 @@
             </li>
           </ol>
           <p class="ml-7 text-[10px] text-graphite-500 dark:text-graphite-400">
-            Prefer CLI instead of a token? Run <code class="font-mono">cloudflared tunnel login</code>, <code class="font-mono">cloudflared tunnel create my-mcp-tunnel</code>, and <code class="font-mono">cloudflared tunnel route dns my-mcp-tunnel mcp.yourdomain.com</code>, then use the tunnel name in Settings.
+            Prefer CLI instead of a token? Run <code class="font-mono">cloudflared tunnel login</code>, <code class="font-mono">cloudflared tunnel create my-mcp-tunnel</code>, and <code class="font-mono">cloudflared tunnel route dns my-mcp-tunnel mcp.yourdomain.com</code>, then enter the tunnel name in Settings (leaving Token blank).
           </p>
         </section>
 
@@ -186,8 +211,8 @@
             </h3>
           </div>
           <ul class="space-y-1.5 text-[11px] text-graphite-600 dark:text-graphite-400 pl-7 list-disc leading-relaxed">
-            <li><strong class="text-graphite-800 dark:text-graphite-200">Permanent Domain:</strong> <code class="font-mono">https://mcp.yourdomain.com/mcp</code></li>
-            <li><strong class="text-graphite-800 dark:text-graphite-200">Cloudflare Tunnel Token:</strong> paste your <code class="font-mono">eyJhIjoi...</code> token (stored securely, passed via env).</li>
+            <li><strong class="text-graphite-800 dark:text-graphite-200">Permanent Domain:</strong> <code class="font-mono">https://mcp.yourdomain.com/mcp</code> (must match the Public Hostname you added in Cloudflare).</li>
+            <li><strong class="text-graphite-800 dark:text-graphite-200">Cloudflare Tunnel Token:</strong> paste your <code class="font-mono">eyJhIjoi...</code> token and leave <strong class="text-graphite-800 dark:text-graphite-200">Or Local Named Tunnel Name</strong> blank.</li>
             <li><strong class="text-graphite-800 dark:text-graphite-200">Optional Endpoint Bearer Token:</strong> click <strong class="text-graphite-800 dark:text-graphite-200">Generate</strong> so public tunnel requests require <code class="font-mono">Authorization: Bearer &lt;token&gt;</code>.</li>
             <li>Turn <strong class="text-graphite-800 dark:text-graphite-200">Auto-start Cloudflare Tunnel on launch</strong> and <strong class="text-graphite-800 dark:text-graphite-200">Close to system tray</strong> <strong class="text-graphite-800 dark:text-graphite-200">ON</strong>, click <strong class="text-graphite-800 dark:text-graphite-200">Save Settings</strong>, then flip the top-bar <strong class="text-graphite-800 dark:text-graphite-200">HTTPS Tunnel</strong> switch <strong class="text-graphite-800 dark:text-graphite-200">ON</strong>.</li>
           </ul>
@@ -203,15 +228,56 @@
           </div>
           <ul class="space-y-1.5 text-[11px] text-graphite-600 dark:text-graphite-400 pl-7 list-disc leading-relaxed">
             <li>
-              <strong class="text-graphite-800 dark:text-graphite-200">Local IDEs &amp; CLIs (same PC):</strong> Open <strong class="text-graphite-800 dark:text-graphite-200">MCPS Connection</strong> (<code class="font-mono">?</code> in top bar) and copy the snippet once for Cursor, VS Code, Antigravity IDE, Windsurf, Claude Code, Codex, Gemini CLI, Zed, or JetBrains (<code class="font-mono">{localMcpUrl}</code> — fastest, works offline).
+              <strong class="text-graphite-800 dark:text-graphite-200">Local IDEs &amp; CLIs (same PC):</strong> Open <strong class="text-graphite-800 dark:text-graphite-200">MCPS Connection</strong> (<code class="font-mono">?</code> in top bar) and copy the snippet once (<code class="font-mono">{localMcpUrl}</code> — fastest, works offline, already permanent).
             </li>
             <li>
-              <strong class="text-graphite-800 dark:text-graphite-200">Web &amp; Remote Connectors:</strong> Use <code class="font-mono">https://mcp.yourdomain.com/mcp</code> + your Bearer token in ChatGPT Web, Gemini Web, Claude Connectors, or remote machines.
+              <strong class="text-graphite-800 dark:text-graphite-200">Web &amp; Remote Connectors:</strong> Paste your live <code class="font-mono">https://.../mcp</code> URL into Gemini Web, ChatGPT Web, or Claude Connectors. If you set a Bearer Token, expand <strong class="text-graphite-800 dark:text-graphite-200">Additional settings</strong> in the web connector and enter it there.
             </li>
             <li>
               Click <strong class="text-graphite-800 dark:text-graphite-200">Test Live</strong> inside <strong class="text-graphite-800 dark:text-graphite-200">MCPS Connection</strong> to verify <code class="font-mono">tools/list</code> responds cleanly.
             </li>
           </ul>
+        </section>
+
+        <!-- Common Questions & Mistakes (FAQ) -->
+        <section class="rounded-xl border border-graphite-200/80 dark:border-white/[0.08] bg-graphite-50/80 dark:bg-white/[0.03] p-4 space-y-2.5">
+          <h3 class="text-xs font-semibold text-graphite-950 dark:text-graphite-50">
+            Common Questions &amp; Troubleshooting
+          </h3>
+          <div class="space-y-2 text-[11px] text-graphite-600 dark:text-graphite-400 leading-relaxed">
+            <div>
+              <p class="font-semibold text-graphite-800 dark:text-graphite-200">
+                Can I type any made-up `.com` name into Permanent Domain?
+              </p>
+              <p>
+                No. Typing a domain into Switchboard does not register it in DNS. It must be a real domain you own whose DNS is on Cloudflare with a Public Hostname route to <code class="font-mono">{localServiceUrl}</code>.
+              </p>
+            </div>
+            <div>
+              <p class="font-semibold text-graphite-800 dark:text-graphite-200">
+                Can I put a `*.trycloudflare.com` URL into Permanent Domain?
+              </p>
+              <p>
+                No. <code class="font-mono">trycloudflare.com</code> URLs are temporary per-session Quick Tunnels that rotate on restart. If you don't own a domain, stay on <strong class="text-graphite-800 dark:text-graphite-200">Quick Tunnel</strong> and keep <strong class="text-graphite-800 dark:text-graphite-200">Close to system tray</strong> ON so the URL stays live as long as the app runs.
+              </p>
+            </div>
+            <div>
+              <p class="font-semibold text-graphite-800 dark:text-graphite-200">
+                Can I put `http://localhost:{activePort}/mcp` into Permanent Domain or Gemini Web?
+              </p>
+              <p>
+                No. <code class="font-mono">http://localhost:{activePort}/mcp</code> is already permanent for every IDE and CLI on this PC, so you don't need to enter it here. Cloud web apps (Gemini Web, ChatGPT Web, Claude Web) cannot reach <code class="font-mono">localhost</code> and require an <code class="font-mono">https://</code> tunnel URL.
+              </p>
+            </div>
+            <div>
+              <p class="font-semibold text-graphite-800 dark:text-graphite-200">
+                Why does Gemini Web / ChatGPT Web say "server could not be reached"?
+              </p>
+              <p>
+                Check three things: (1) top-bar <strong class="text-graphite-800 dark:text-graphite-200">HTTPS Tunnel</strong> is green (<strong class="text-graphite-800 dark:text-graphite-200">Tunnel live</strong>), (2) the URL resolves in DNS (use Quick Tunnel if you don't own a Cloudflare domain), and (3) if <strong class="text-graphite-800 dark:text-graphite-200">Optional Endpoint Bearer Token</strong> is set, enter that token under <strong class="text-graphite-800 dark:text-graphite-200">Additional settings</strong> in the web connector.
+              </p>
+            </div>
+          </div>
         </section>
       </div>
 
