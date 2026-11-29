@@ -4,6 +4,7 @@
   import StreamlineIcon from '../lib/icons/StreamlineIcon.svelte';
   import Button from '../lib/primitives/Button.svelte';
   import Switch from '../lib/primitives/Switch.svelte';
+  import NamedTunnelGuideModal from './NamedTunnelGuideModal.svelte';
   import { BACKDROP_FADE, glassModal } from '../lib/motion';
   import { checkForAppUpdate, getAppVersion, installAppUpdate } from '../lib/updater';
   import type { SwitchboardSettings, TunnelMode, UpdateCheckResult } from '../lib/types';
@@ -55,6 +56,7 @@
   let namedTunnelDomain = $state('');
   let mcpAuthToken = $state('');
   let showAuthToken = $state(false);
+  let showTunnelGuide = $state(false);
   let saving = $state(false);
   let saveError = $state<string | null>(null);
 
@@ -99,6 +101,7 @@
   $effect(() => {
     if (!open) return;
     copiedConfigPath = false;
+    showTunnelGuide = false;
     saveError = null;
     void tick().then(() => dialogEl?.focus());
     if (!settings) return;
@@ -138,6 +141,10 @@
   function handleKey(e: KeyboardEvent): void {
     if (open && e.key === 'Escape') {
       e.preventDefault();
+      if (showTunnelGuide) {
+        showTunnelGuide = false;
+        return;
+      }
       onClose();
     }
   }
@@ -199,17 +206,41 @@
             Switchboard Settings
           </h2>
         </div>
-        <Button variant="ghost" size="xs" iconOnly onclick={onClose} aria-label="Close settings">
-          <StreamlineIcon name="X" size={13} />
-        </Button>
+        <div class="flex items-center gap-1 shrink-0">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            iconOnly
+            onclick={() => (showTunnelGuide = true)}
+            title="Permanent Tunnel & Setup Guide"
+            aria-label="Open Permanent Tunnel & Setup Guide"
+          >
+            <StreamlineIcon name="HelpCircle" size={14} />
+          </Button>
+          <Button variant="ghost" size="xs" iconOnly onclick={onClose} aria-label="Close settings">
+            <StreamlineIcon name="X" size={13} />
+          </Button>
+        </div>
       </div>
 
       <form onsubmit={handleSubmit} class="flex-1 min-h-0 p-5 space-y-4 sm:space-y-5 overflow-y-auto overscroll-contain">
         <!-- Tunnel Mode -->
         <div class="space-y-2">
-          <span id="tunnel-mode-label" class="block text-[11px] font-semibold uppercase tracking-wider text-graphite-500 dark:text-graphite-400">
-            Cloudflare Tunnel Mode
-          </span>
+          <div class="flex items-center justify-between gap-2">
+            <span id="tunnel-mode-label" class="block text-[11px] font-semibold uppercase tracking-wider text-graphite-500 dark:text-graphite-400">
+              Cloudflare Tunnel Mode
+            </span>
+            <button
+              type="button"
+              onclick={() => (showTunnelGuide = true)}
+              class="inline-flex items-center gap-1 rounded-full border border-graphite-200/90 dark:border-white/[0.1] bg-white/80 dark:bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-graphite-600 dark:text-graphite-300 hover:text-graphite-950 dark:hover:text-white hover:border-graphite-300 dark:hover:border-white/20 transition-colors"
+              title="How to set up Permanent Named Tunnel"
+            >
+              <StreamlineIcon name="HelpCircle" size={11} />
+              <span>Setup Guide</span>
+            </button>
+          </div>
           <div role="radiogroup" aria-labelledby="tunnel-mode-label" class="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -519,3 +550,9 @@
     </div>
   </div>
 {/if}
+
+<NamedTunnelGuideModal
+  open={showTunnelGuide}
+  port={Number(port) || 8000}
+  onClose={() => (showTunnelGuide = false)}
+/>

@@ -3,7 +3,7 @@
   <h1>MCP Switchboard</h1>
   <p>
     <strong>Setup once. Connect any IDE or AI agent. Zero idle token bloat.</strong><br />
-    Universal desktop MCP switchboard (<strong>Streamable HTTP</strong>, <strong>Legacy SSE</strong>, <strong>STDIO bridge</strong> &amp; <strong>Cloudflare Tunnel</strong>) for <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>VS Code Copilot</strong>, <strong>Windsurf</strong>, <strong>Zed</strong>, <strong>Claude Desktop</strong>, <strong>Gemini</strong>, and <strong>ChatGPT</strong>.
+    Universal desktop MCP switchboard (<strong>Streamable HTTP</strong>, <strong>Legacy SSE</strong>, <strong>STDIO bridge</strong> &amp; <strong>Cloudflare Tunnel</strong>) for <strong>27+ AI IDEs, CLIs &amp; Web Connectors</strong>.
   </p>
 
   <p>
@@ -16,7 +16,7 @@
     <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-64748b?style=flat-square" alt="Platforms: Windows, macOS, Linux" />
     <img src="https://img.shields.io/badge/tauri-v2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
     <img src="https://img.shields.io/badge/svelte-5%20%C2%B7%20TypeScript-FF3E00?style=flat-square&logo=svelte&logoColor=white" alt="Svelte 5 + TypeScript" />
-    <img src="https://img.shields.io/badge/binary-~4.8%20MB-10b981?style=flat-square" alt="Compact Release Binary" />
+    <img src="https://img.shields.io/badge/node-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 20+" />
   </p>
 
   <p>
@@ -32,12 +32,13 @@
   </p>
 
   <p>
+    <a href="#why-mcp-switchboard">Features</a> &nbsp;·&nbsp;
     <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
     <a href="#downloads">Downloads</a> &nbsp;·&nbsp;
     <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
     <a href="#configuration--examples">Configuration</a> &nbsp;·&nbsp;
-    <a href="#security-model">Security Model</a> &nbsp;·&nbsp;
-    <a href="#development--ci">Development &amp; CI</a>
+    <a href="#security-model">Security</a> &nbsp;·&nbsp;
+    <a href="#development--ci">Development</a>
   </p>
 </div>
 
@@ -47,9 +48,17 @@
 
 | Challenge | With MCP Switchboard |
 | :--- | :--- |
-| **Context window bloat** from 30–100+ unused MCP schemas | Toggle servers per task — disabling a server kills its process (`0 MB RAM`) and removes its schemas (`0 input tokens`) while firing `notifications/tools/list_changed`. |
-| **Local STDIO servers vs. Gemini Desktop HTTPS apps** | Aggregates local `stdio` (`npx`, `uvx`, `python`) and remote `streamableHttp` / `sse` tools behind one `/mcp` URL plus an optional one-click `cloudflared` HTTPS tunnel. |
-| **Insecure local HTTP bridges & orphaned child processes** | Rust enforces a per-launch 256-bit OS-CSPRNG token on `/api/*`, blocks tunnel/proxy traffic with `403`, and terminates entire process trees on exit. |
+| **Context bloat & wasted RAM** from dozens of always-on MCP schemas | Toggle servers per task — disabled (`OFF`) servers exit completely (**0 MB RAM**, **0 input tokens**), while active changes broadcast live `notifications/tools/list_changed`. |
+| **Re-configuring every IDE, CLI & web app** | Point **Cursor, VS Code, Windsurf, Antigravity IDE, Claude Code, Codex CLI, Gemini CLI, Zed, JetBrains, Claude Desktop, ChatGPT, Gemini**, and more once to `/mcp` or `/sse`. |
+| **STDIO-only tools vs. HTTPS web connectors** | Multiplexes local STDIO (`npx`, `uvx`, `python`, binaries) and remote HTTP/SSE servers behind one local loopback hub plus a 1-click **Cloudflare HTTPS Tunnel** with optional Bearer token protection. |
+| **Insecure local bridges & zombie child processes** | Uses a 256-bit OS-CSPRNG `X-Switchboard-Token` on `/api/*`, blocks tunneled/foreign origins (`403`), keeps secrets out of process args, and reaps child process trees cleanly on exit. |
+
+### Highlights
+
+- **3-Step Interactive Onboarding:** Live sandbox topology diagram, automated local runtime diagnostics (**Required vs. Optional** clarity), and 1-click client setup with a live `tools/list` endpoint probe. Re-open anytime via **MCPS Connection** or set **Open on Onboarding screen at launch** in Settings.
+- **MCPS Connection & Built-in A–Z Help:** Dedicated presets, terminal commands, and OS config paths for **27 AI clients** (`IDE`, `CLI Agent`, `Desktop & Web`, `Universal`), live **System Diagnostics**, and a searchable **Help & FAQ** center inside the app.
+- **Cross-Platform System Tray:** Keep servers and tunnels running cleanly in the background with tray quick actions (**Open**, **Start/Stop HTTPS Tunnel**, **Quit**) across Windows, macOS (template icon), and Linux.
+- **Precision Desktop UI:** Bundled offline variable typography (`Plus Jakarta Sans` + `JetBrains Mono`), adaptive vector brand icons for AI clients & MCP servers, live log/tool inspection modals, and a circular View Transitions light/dark theme toggle.
 
 ---
 
@@ -58,19 +67,20 @@
 ```mermaid
 flowchart LR
   UI["Tauri v2 WebView<br/>(Svelte 5 + Strict TS)"] -- "X-Switchboard-Token<br/>/api/* & /api/events" --> Sidecar["Node.js Sidecar (server.cjs)<br/>127.0.0.1:8000–8010"]
-  Rust["Rust Host Shell (lib.rs)<br/>CSPRNG Token + OTA Updater"] -- "Spawns, Monitors & Shuts Down" --> Sidecar
-  Gemini["Gemini Desktop<br/>(Custom Apps)"] -- "HTTPS (/mcp & /health)<br/>/api/* Blocked (403)" --> Tunnel["cloudflared Tunnel<br/>Quick or Named"]
+  Rust["Rust Host Shell (lib.rs)<br/>OS CSPRNG Token · Tray · OTA Updater"] -- "Spawns, Monitors & Reaps" --> Sidecar
+  Remote["Web / Remote Clients<br/>(Gemini, ChatGPT, Claude Web)"] -- "HTTPS (/mcp, /sse)<br/>/api/* Blocked (403)" --> Tunnel["cloudflared Tunnel<br/>Quick or Named (TUNNEL_TOKEN)"]
+  Local["Local Clients<br/>(Cursor, VS Code, Claude Code, CLI)"] -- "http://127.0.0.1:8000/mcp" --> Sidecar
   Tunnel --> Sidecar
   Sidecar -- "STDIO / Streamable HTTP / SSE" --> Servers["Upstream MCP Servers<br/>(npx, uvx, python, remote URLs)"]
 ```
 
 <details>
-<summary><strong>How Dynamic Multiplexing, Namespacing &amp; Token Metering Work</strong></summary>
+<summary><strong>How Multiplexing, Token Budgeting & Live Sync Work</strong></summary>
 
-1. **Tool Namespacing:** Enabled upstream tools are exposed cleanly as `<serverName>__<toolName>` (via `sanitizePrefix`) and routed dynamically back to the owning MCP client session on `tools/call`.
-2. **Live Capability Sync:** Whenever a server connects, stops, or encounters an error, the sidecar broadcasts `notifications/tools/list_changed` to every connected `/mcp` client session and pushes live SSE state updates (`GET /api/events`) to the desktop UI.
-3. **Token Budget Meter:** Estimates active input token overhead (`Math.ceil(JSON.stringify(tools).length / 4)`) per server and in total across live tiers: **Lean** (`< 3,000`), **Moderate** (`3,000–10,000`), and **High** (`> 10,000`).
-4. **Native Desktop Craft:** Built on a locked non-bouncing quiet-graphite viewport with BoardUI-inspired primitives (`Button`, `Switch`, `SegmentedControl`, `CustomSelect`), React Bits `CountUp` and `spotlight` catchlight, live log viewer, tool schema inspector, and `prefers-reduced-motion` support.
+1. **Tool Namespacing:** Active upstream tools are exposed cleanly as `<serverName>__<toolName>` (sanitized for cross-client compatibility) and routed dynamically to the owning MCP server session on `tools/call`.
+2. **Live Capability Broadcasts:** Whenever any server connects, stops, or errors, the sidecar emits `notifications/tools/list_changed`, `prompts/list_changed`, and `resources/list_changed` to connected MCP clients and streams state updates (`GET /api/events`) to the UI.
+3. **Token Budget Meter:** Estimates schema overhead (`Math.ceil(JSON.stringify(tools).length / 4)`) per server and across the active hub: **Lean** (`< 3,000`), **Moderate** (`3,000–10,000`), and **High** (`> 10,000`).
+4. **Fast Startup Discovery:** Windows Registry/user PATH synchronization runs asynchronously after the HTTP listener binds `127.0.0.1:8000`, and Tauri connects via direct port handoff with parallel loopback fallback.
 
 </details>
 
@@ -80,61 +90,59 @@ flowchart LR
 
 ### Prerequisites
 
-| Tool | Purpose | Install Command |
-| :--- | :--- | :--- |
-| **Node.js 20+** | Required to run the bundled sidecar engine (`server.cjs`) and JS MCP servers | Windows: `winget install OpenJS.NodeJS.LTS` · macOS: `brew install node` · Linux: NodeSource / distro LTS |
-| **cloudflared** *(optional)* | Required only when toggling HTTPS Tunnels ON for Gemini Desktop | Windows: `winget install --id Cloudflare.cloudflared` · macOS: `brew install cloudflared` · Linux: `cloudflared` package |
-| **uv / Python** *(optional)* | Required only for `uvx` or Python-based STDIO MCP servers | Windows: `winget install --id astral-sh.uv` · macOS: `brew install uv` |
+> **Only have Node.js?** You are already set for **all 27 local AI clients**, npm (`npx`) MCP servers, and remote HTTP/SSE MCP servers. `uvx`/Python and `cloudflared` are **100% optional**.
+
+| Runtime | Status | Purpose | Install Command |
+| :--- | :--- | :--- | :--- |
+| **Node.js 20+** | **Required** | Runs the bundled MCP Switchboard sidecar engine and Node.js servers (includes `npx`) | Windows: `winget install OpenJS.NodeJS.LTS` · macOS: `brew install node` · Linux: NodeSource / distro LTS |
+| **npx** | Optional *(bundled with Node)* | Launches npm-hosted STDIO MCP packages (`filesystem`, `github`, `playwright`, etc.) | Included automatically with Node.js |
+| **uvx (`uv`) / Python** | Optional | Only needed for Python STDIO MCP servers (e.g. `uvx mcp-server-fetch` or local `.py` scripts) | Windows: `winget install --id astral-sh.uv` · macOS: `brew install uv` · Linux: `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| **cloudflared** | Optional | Only needed when turning **ON** the public HTTPS Tunnel for remote/web clients | Windows: `winget install --id Cloudflare.cloudflared` · macOS: `brew install cloudflared` · Linux: `cloudflared` package |
 
 ### Platform Installers & Persistent Config Locations
 
 <a id="downloads"></a>
 
-| Platform | Dynamic Download Location | Persistent Config Path |
+| Platform | Download | Persistent Config Path |
 | :--- | :--- | :--- |
-| **Windows (x64)** | <a href="#windows"><img src="https://img.shields.io/badge/Windows-Setup_.exe_%26_.msi-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows Section" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest_Release-GitHub_Assets-0284c7?style=flat-square" alt="Latest Windows Release" /></a> | `%APPDATA%\com.mcpswitchboard.desktop\mcp-switchboard.json` |
-| **macOS (Apple Silicon & Intel)** | <a href="#macos"><img src="https://img.shields.io/badge/macOS-ARM64_%26_x64_.dmg-18181b?style=flat-square&logo=apple&logoColor=white" alt="macOS Section" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest_Release-GitHub_Assets-3f3f46?style=flat-square" alt="Latest macOS Release" /></a> | `~/Library/Application Support/com.mcpswitchboard.desktop/mcp-switchboard.json` |
-| **Linux (x64)** | <a href="#linux"><img src="https://img.shields.io/badge/Linux-.AppImage_%C2%B7_.deb_%C2%B7_.rpm-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux Section" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest_Release-GitHub_Assets-c2410c?style=flat-square" alt="Latest Linux Release" /></a> | `~/.config/com.mcpswitchboard.desktop/mcp-switchboard.json` |
-| **Signed OTA Feed** | <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest/download/latest.json"><img src="https://img.shields.io/badge/latest.json-Minisign_Verified-10b981?style=flat-square" alt="Signed Updater Feed latest.json" /></a> | Auto-checked on startup &amp; in Settings |
+| **Windows (`x64`)** | <a href="#windows"><img src="https://img.shields.io/badge/Windows-Setup_.exe_%26_.msi-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows Downloads" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest-GitHub_Release-0284c7?style=flat-square" alt="Latest Windows Release" /></a> | `%APPDATA%\com.mcpswitchboard.desktop\mcp-switchboard.json` |
+| **macOS (`ARM64` &amp; `x64`)** | <a href="#macos"><img src="https://img.shields.io/badge/macOS-ARM64_%26_x64_.dmg-18181b?style=flat-square&logo=apple&logoColor=white" alt="macOS Downloads" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest-GitHub_Release-3f3f46?style=flat-square" alt="Latest macOS Release" /></a> | `~/Library/Application Support/com.mcpswitchboard.desktop/mcp-switchboard.json` |
+| **Linux (`x64`)** | <a href="#linux"><img src="https://img.shields.io/badge/Linux-.AppImage_%C2%B7_.deb_%C2%B7_.rpm-E95420?style=flat-square&logo=linux&logoColor=white" alt="Linux Downloads" /></a> <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Latest-GitHub_Release-c2410c?style=flat-square" alt="Latest Linux Release" /></a> | `~/.config/com.mcpswitchboard.desktop/mcp-switchboard.json` |
+| **Signed OTA Feed** | <a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest/download/latest.json"><img src="https://img.shields.io/badge/latest.json-Minisign_Verified-10b981?style=flat-square" alt="Signed Updater Feed" /></a> | Checked automatically on startup &amp; in Settings |
 
 #### <a id="windows"></a>Windows (`x64`)
 
-<a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Get_Latest_for_Windows-x64_Setup_.exe_%2F_.msi-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Get Latest Windows Release" /></a>
-
-- **Installer assets on [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest):** pick `*_x64-setup.exe` (recommended per-user installer for UAC-free silent OTA updates) or `*_x64_en-US.msi`.
-- **Install & runtime behavior:** per-user installs live under `%LOCALAPPDATA%\MCP Switchboard\`, while config persists in `%APPDATA%\com.mcpswitchboard.desktop\mcp-switchboard.json`. Built-in diagnostics read `HKCU` + `HKLM` Registry `PATH`, check `NVM_SYMLINK` / `Volta` / `Scoop`, scan Python `3.x` installs, and hide console windows cleanly.
+- Pick `*_x64-setup.exe` (recommended per-user installer for UAC-free OTA updates) or `*_x64_en-US.msi` from [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest).
+- Per-user installs live under `%LOCALAPPDATA%\MCP Switchboard\`. Runtime discovery checks `HKCU` + `HKLM` Registry `PATH`, `NVM_SYMLINK`, `Volta`, `Scoop`, and Python `3.x` installs while suppressing child console windows (`CREATE_NO_WINDOW`).
 
 #### <a id="macos"></a>macOS (`aarch64` Apple Silicon &amp; `x64` Intel)
 
-<a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Get_Latest_for_macOS-aarch64_%2F_x64_.dmg-18181b?style=flat-square&logo=apple&logoColor=white" alt="Get Latest macOS Release" /></a>
-
-- **Installer assets on [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest):** pick `*_aarch64.dmg` (M1–M4) or `*_x64.dmg` (Intel) and drag **MCP Switchboard.app** to Applications.
-- **Install & runtime behavior:** config persists in `~/Library/Application Support/com.mcpswitchboard.desktop/mcp-switchboard.json`. Finder/Dock-launched sessions automatically resolve `/opt/homebrew/bin`, `/usr/local/bin`, `~/.volta/bin`, `~/.local/share/fnm`, and `~/.nvm/versions/node`.
+- Pick `*_aarch64.dmg` (Apple Silicon) or `*_x64.dmg` (Intel) from [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest) and drag **MCP Switchboard.app** to Applications.
+- Finder/Dock launches automatically resolve `/opt/homebrew/bin`, `/usr/local/bin`, `~/.volta/bin`, `~/.local/share/fnm`, and `~/.nvm/versions/node`.
 
 #### <a id="linux"></a>Linux (`x64` / `amd64`)
 
-<a href="https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest"><img src="https://img.shields.io/badge/Get_Latest_for_Linux-.AppImage_%2F_.deb_%2F_.rpm-E95420?style=flat-square&logo=linux&logoColor=white" alt="Get Latest Linux Release" /></a>
+- Pick `*_amd64.AppImage`, `*_amd64.deb`, or `*.x86_64.rpm` from [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest) (built on Ubuntu 22.04 with WebKitGTK 4.1).
+- Desktop launches automatically append `~/.local/bin`, `~/.cargo/bin`, `~/.volta/bin`, and `/usr/local/bin` to `PATH`.
 
-- **Installer assets on [Latest Release](https://github.com/Sury2797/MCP-SWITCHBOARD/releases/latest):** pick `*_amd64.AppImage`, `*_amd64.deb`, or `*.x86_64.rpm` (built on Ubuntu 22.04 with WebKitGTK 4.1 for broad glibc compatibility).
-- **Install & runtime behavior:** config persists in `~/.config/com.mcpswitchboard.desktop/mcp-switchboard.json` (or `$XDG_DATA_HOME/com.mcpswitchboard.desktop/mcp-switchboard.json`), and desktop launches automatically prepend `~/.local/bin`, `~/.cargo/bin`, `~/.volta/bin`, and `/usr/local/bin` to `PATH`.
+### Connect Your Clients Once
 
-### Connect Any IDE or AI Agent (Setup Once)
-
-1. Launch **MCP Switchboard**, click **+ Add MCP** (`Ctrl+K`) to paste JSON from **Claude, Cursor, VS Code, Windsurf, Zed, or GitHub**, and toggle the servers you want active.
-2. Click **Guide (`?`)** to copy the 1-click snippet for your client (and click **Test Live** inside the guide to verify immediately):
-   - **Local IDEs & CLIs (no tunnel needed):** Point **Claude Code**, **Cursor**, **VS Code Copilot**, **Windsurf**, **Zed**, or **Cline** once to `http://127.0.0.1:8000/mcp` (or `http://127.0.0.1:8000/sse` for legacy SSE clients).
-   - **STDIO-only Apps (e.g. Claude Desktop):** Use `npx -y mcp-remote http://127.0.0.1:8000/mcp` or the built-in `server.cjs --stdio` bridge.
-   - **Remote / Web Clients (Gemini Desktop, ChatGPT Connectors, Claude Web):** Flip the **Tunnel** switch **ON**, copy the `https://.../mcp` URL, and optionally set a **Bearer Token** in **Settings** for private tunnel auth.
-3. Toggle servers **ON/OFF** anytime inside Switchboard—every connected client updates automatically (`tools/list_changed`, `prompts/list_changed`, `resources/list_changed`).
+1. Launch **MCP Switchboard** and complete (or **Skip**) the **3-step Onboarding**.
+2. Click **Add MCP** (`Ctrl+K` / `Cmd+K`) to paste JSON from **Claude Desktop, Cursor, VS Code (`servers`), Zed (`context_servers`), OpenCode (`mcp`), Windsurf**, or add any STDIO / Streamable HTTP / SSE server using the form.
+3. Open **Guide** (`?` → **MCPS Connection**) and pick your client:
+   - **IDEs & CLI Agents (27 presets):** Copy the ready-to-paste config or CLI command pointing once to `http://127.0.0.1:8000/mcp` (or `http://127.0.0.1:8000/sse` for legacy SSE).
+   - **STDIO-only Apps (e.g. Claude Desktop):** Use `npx -y mcp-remote http://127.0.0.1:8000/mcp` or the bundled `server.cjs --stdio` bridge.
+   - **Remote / Web Clients (ChatGPT, Gemini, Claude Web):** Flip the **HTTPS Tunnel** switch **ON**, optionally generate a **Bearer Token** in Settings, and copy your `https://.../mcp` URL.
+4. Click **Test Live** anytime to execute a real `tools/list` probe against your endpoint.
 
 ---
 
 ## Configuration & Examples
 
-Click **Add MCP** (`Ctrl+K` / `Cmd+K`) and switch to **Paste JSON** to import standard Claude/Cursor `mcpServers` configs or plain server maps directly. Imported servers start `enabled: false` so you inspect before launching.
+Imported servers start with `enabled: false` so you can verify commands and credentials before spawning anything.
 
 <details>
-<summary><strong>Sample <code>mcpServers</code> JSON (Local STDIO + Remote Streamable HTTP / SSE)</strong></summary>
+<summary><strong>Sample <code>mcpServers</code> JSON (Local STDIO + Remote Streamable HTTP)</strong></summary>
 
 ```json
 {
@@ -161,10 +169,13 @@ Click **Add MCP** (`Ctrl+K` / `Cmd+K`) and switch to **Paste JSON** to import st
 </details>
 
 <details>
-<summary><strong>Cloudflare Tunnel Modes: Quick Tunnel vs. Permanent Named Tunnel</strong></summary>
+<summary><strong>Settings &amp; Cloudflare Tunnel Options</strong></summary>
 
-- **Quick Tunnel (default):** Zero Cloudflare account needed. Spawns `cloudflared tunnel --no-autoupdate --url http://localhost:<port>` and exposes an ephemeral `https://*.trycloudflare.com/mcp` URL.
-- **Permanent Named Tunnel (Settings):** Configure a **Permanent Domain** (`https://mcp.yourdomain.com/mcp`) plus a **Cloudflare Tunnel Token** (or local tunnel name) so your Gemini Desktop Custom App URL stays static across restarts.
+- **Quick Tunnel (default):** Zero Cloudflare account needed; spawns `cloudflared tunnel --no-autoupdate --url http://127.0.0.1:<port>` for an instant `https://*.trycloudflare.com/mcp` URL.
+- **Permanent Named Tunnel:** Configure a **Permanent Domain** (`https://mcp.yourdomain.com/mcp`) and either a **Cloudflare Tunnel Token** (passed via `TUNNEL_TOKEN` env var, never exposed in CLI args) or a local tunnel name.
+- **Local Listener Port:** Configurable within `8000–8010` with automatic fallback if a port is occupied.
+- **Optional Endpoint Bearer Token:** Requires `Authorization: Bearer <token>` on `/mcp`, `/sse`, and `/messages` (recommended whenever sharing a tunnel URL).
+- **Tray & Launch Preferences:** Toggle **Close to system tray**, **Auto-start Cloudflare Tunnel on launch**, and **Open on Welcome / Onboarding screen at launch**.
 
 </details>
 
@@ -174,56 +185,58 @@ Click **Add MCP** (`Ctrl+K` / `Cmd+K`) and switch to **Paste JSON** to import st
 | :--- | :--- |
 | `Ctrl+K` / `Cmd+K` | Open **Add MCP Server** modal |
 | `Ctrl+F` / `Cmd+F` or `/` | Focus server search filter |
-| `?` | Open **Gemini Desktop Setup & Diagnostics** drawer |
-| `Escape` | Close active modal, dropdown, or drawer |
+| `?` | Open **MCPS Connection** modal (Clients, Diagnostics &amp; Help FAQ) |
+| `Escape` | Close active modal or dropdown |
 
 ---
 
 ## Security Model
 
-MCP Switchboard separates its public MCP transport (`/mcp`, `/health`) from its local desktop Control Plane (`/api/*`):
+MCP Switchboard separates its local desktop Control Plane (`/api/*`) from its public MCP transport (`/mcp`, `/sse`, `/messages`):
 
-| Surface | Network Binding & Auth | Protections Enforced |
+| Surface | Binding & Auth | Protections Enforced |
 | :--- | :--- | :--- |
-| **Control API** (`/api/*`, `/api/events`) | `127.0.0.1:8000–8010` only · **256-bit OS-CSPRNG** `X-Switchboard-Token` (`timingSafeEqual`, `401` on mismatch) | Rejects Cloudflare/proxy headers (`cf-ray`, `cf-connecting-ip`, `x-forwarded-for`, `x-forwarded-host`, `forwarded` → `403`), non-local `Host` headers (`403`), and foreign `Origin` headers (`403`). |
-| **MCP Endpoint** (`/mcp`, `/health`) | Accessible locally and via optional Cloudflare Tunnel | Exposes aggregated tool schemas/calls only for servers you explicitly toggle **ON**. Zero tunnel exposure to config/process mutations. |
-| **Input & Transport Validation** | Config store & server form | Rejects non-`http:`/`https:` remote URLs (`file://`, `javascript:`, etc.) and blocks prototype-pollution server keys (`__proto__`, `constructor`, `prototype`). |
-| **WebView & Capabilities** | [`tauri.conf.json`](src-tauri/tauri.conf.json) & [`default.json`](src-tauri/capabilities/default.json) | Strict `default-src 'self'` CSP, least-privilege capabilities (`core:default`, `updater:default`), disabled web drag-and-drop/arbitrary context menus. |
-| **Lifecycle & Signed Updates** | Rust [`lib.rs`](src-tauri/src/lib.rs) + Minisign | Parent-PID watchdog terminates orphans on exit; OTA updater verifies Minisign signatures, stops the sidecar via `prepare_for_update` after download so install dirs unlock cleanly on Windows, and calls `relaunch_app` on macOS/Linux. |
+| **Control API** (`/api/*`, `/api/events`) | `127.0.0.1:8000–8010` only · **256-bit OS-CSPRNG** `X-Switchboard-Token` (`getrandom` + `timingSafeEqual`) | Rejects Cloudflare/proxy headers (`cf-ray`, `cf-connecting-ip`, `x-forwarded-for`, `x-forwarded-host`, `x-real-ip`, `via`, `forwarded` → `403`), non-local `Host` headers (`403`), and untrusted `Origin` headers (`403`). |
+| **Health Endpoint** (`/health`) | Loopback discovery · Local-origin CORS only | Omits tunnel `publicUrl` and process `pid` from unauthenticated responses so external sites cannot probe active tunnels. |
+| **MCP Endpoints** (`/mcp`, `/sse`, `/messages`) | Local loopback + optional Cloudflare HTTPS Tunnel | Exposes tools/prompts/resources only for enabled servers, enforces optional `Bearer` token auth, and bounds active HTTP/SSE sessions (`64` max) and UI SSE listeners (`32` max). |
+| **Config & Process Hygiene** | `configStore.js` &amp; `tunnelManager.js` | Validates server names (`__proto__`/`constructor`/`prototype` blocked), restricts remote URLs to `http:`/`https:`, validates disk-loaded config on startup, passes `TUNNEL_TOKEN` via env, writes config atomically (`0o600` on Unix), and terminates child trees cleanly. |
+| **WebView & Signed OTA** | [`tauri.conf.json`](src-tauri/tauri.conf.json) &amp; [`lib.rs`](src-tauri/src/lib.rs) | Strict `default-src 'self'` CSP, minimal capabilities (`core:default`, `updater:default`), parent-PID orphan watchdog, and Minisign-verified OTA updates. |
 
 ---
 
 ## Development & CI
 
-### Setup & Dev Workflow
+### Local Setup
 
 ```bash
-npm install          # Installs frontend deps + sidecar/ deps via postinstall
-npm run tauri dev    # Starts Vite (1420), Tauri shell, and Node sidecar (127.0.0.1:8000-8010)
+npm install            # Installs frontend deps + sidecar/ deps via postinstall
+npm run tauri:dev      # Starts Vite (1420), Tauri shell, and Node sidecar (127.0.0.1:8000-8010)
 ```
 
 ### Verification Suite
 
 ```bash
-npm run check                                                             # svelte-check (strict TS) + tsc on sidecar/
-node sidecar/test-e2e.mjs                                                 # E2E MCP routing + 401/403/400 security tests
-cargo fmt --manifest-path src-tauri/Cargo.toml --check                    # Rust formatting check
+npm run check                                                              # svelte-check (strict TS) + tsc on sidecar/
+node sidecar/test-e2e.mjs                                                  # E2E MCP routing, Bearer auth & 401/403/400 tests
+cargo fmt --manifest-path src-tauri/Cargo.toml --check                     # Rust formatting check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
 ```
 
-### Building & Automated Signed Releases
+### Building & Releases
 
 ```bash
-npm run tauri build          # Compiles sidecar (~1.9 MB server.cjs), Vite UI, and LTO desktop installers
-npm run tauri:build:signed   # Same build with src-tauri/tauri.updater.conf.json (requires TAURI_SIGNING_PRIVATE_KEY)
+npm run build:sidecar        # Bundles minified CommonJS sidecar (~1.7 MB server.cjs)
+npm run build                # Builds Vite production frontend bundle in dist/
+npm run tauri:build          # Builds desktop app + platform installers
+npm run tauri:build:signed   # Builds with src-tauri/tauri.updater.conf.json (requires TAURI_SIGNING_PRIVATE_KEY)
 ```
 
 <details>
 <summary><strong>CI Release Pipeline (Windows, macOS ARM64/x64 &amp; Ubuntu 22.04 + <code>latest.json</code>)</strong></summary>
 
-1. Add `TAURI_SIGNING_PRIVATE_KEY` (contents of your Minisign private key) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` under **GitHub Settings → Secrets and variables → Actions**.
-2. Push a version tag matching `package.json` / `tauri.conf.json` (`git tag v1.0.2 && git push origin v1.0.2`) or run **Actions → Release and Publish OTA Updates → Run workflow**.
-3. [`release.yml`](.github/workflows/release.yml) runs `create-release` (draft) → parallel builds (`windows-latest`, `macos-latest` `aarch64` & `x86_64`, `ubuntu-22.04`) with `npm run check` + `node sidecar/test-e2e.mjs` + `tauri-apps/tauri-action@v1` → atomic `publish-release` once all platforms merge cleanly into `latest.json`.
+1. Add `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` under **GitHub Settings → Secrets and variables → Actions**.
+2. Push a version tag matching `package.json` / `tauri.conf.json` (`git tag -a v1.0.3 -m "MCP Switchboard v1.0.3" && git push origin v1.0.3`) or trigger **Actions → Release and Publish OTA Updates → Run workflow**.
+3. [`release.yml`](.github/workflows/release.yml) runs `create-release` (draft) → parallel builds (`windows-latest`, `macos-latest` `aarch64` &amp; `x86_64`, `ubuntu-22.04`) with `npm run check` + `node sidecar/test-e2e.mjs` + `tauri-apps/tauri-action@v1` → atomic `publish-release` updating `latest.json`.
 
 </details>
 
@@ -234,29 +247,35 @@ npm run tauri:build:signed   # Same build with src-tauri/tauri.updater.conf.json
 ```text
 mcp-switchboard/
 ├── .github/workflows/release.yml       # Atomic multi-OS build, Minisign signing & latest.json CI
-├── public/app-icon.png                 # Desktop & README application icon
+├── public/
+│   ├── app-icon.png                    # Desktop & header squircle application icon
+│   └── icons/                          # Brand & tool SVG icons for AI agents and MCP servers
 ├── sidecar/                            # Node.js Express + @modelcontextprotocol/sdk multiplexer
-│   ├── server.js                       # /mcp, /health, token/origin-guarded /api/* & SSE stream
-│   ├── sample-mcp-server.mjs           # Sample STDIO MCP server used by E2E test suite
-│   ├── test-e2e.mjs                    # Security (401/403/400) & MCP tool-routing E2E tests
-│   └── lib/                            # configStore, mcpManager, tunnelManager, processUtils, diagnostics
-├── src/                                # Strict TypeScript + Svelte 5 quiet-graphite UI
-│   ├── App.svelte                      # Root shell, native desktop guards, SSE sync & update banner
-│   ├── vite-env.d.ts                   # Vite & compile-time __APP_VERSION__ type declarations
+│   ├── server.js                       # /mcp, /sse, /health, origin/token-guarded /api/* & SSE
+│   ├── sample-mcp-server.mjs           # Sample STDIO MCP server used by E2E suite
+│   ├── test-e2e.mjs                    # Security (401/403/400), process & MCP routing E2E tests
+│   └── lib/                            # configStore, mcpManager, tunnelManager, processUtils, diagnostics, stdioBridge, appIcon
+├── src/                                # Strict TypeScript + Svelte 5 UI
+│   ├── App.svelte                      # Root shell, View Transitions theme toggle, SSE sync & OTA banner
+│   ├── main.ts / app.css               # Latin variable font loading, tokens & global styles
 │   ├── lib/
-│   │   ├── api.ts                      # Retry polling discovery, token-authenticated REST & SSE client
-│   │   ├── types.ts                    # Canonical shared domain & API types
+│   │   ├── api.ts                      # Fast parallel sidecar discovery, auth REST & SSE client
+│   │   ├── clientSnippets.ts           # Config generators & OS paths for 27 supported AI clients
+│   │   ├── helpGuide.ts                # In-app A–Z Help & FAQ knowledge base
+│   │   ├── motion.ts                   # Shared Svelte transitions & sliding indicator helpers
+│   │   ├── types.ts                    # Shared domain & API TypeScript interfaces
 │   │   ├── updater.ts                  # Two-phase download -> prepare_for_update -> install + relaunch
-│   │   ├── icons/                      # Streamline SVG icon registry (typed IconName)
-│   │   └── primitives/                 # Button, CountUp, CustomSelect, SegmentedControl, Switch, spotlight
-│   └── components/                     # TopConnectionBar, TelemetryStrip, SwitchboardList, modals & drawers
+│   │   ├── icons/                      # AgentIcon, ServerIcon, StreamlineIcon, iconResolver & catalog
+│   │   └── primitives/                 # BorderBeam, Button, CountUp, CustomSelect, DotGrid, GlobalTooltip, OrbLoader, SegmentedControl, spotlight, StarBorder, Switch, ThemeToggleButton
+│   └── components/                     # OnboardingView, TopConnectionBar, TelemetryStrip, SwitchboardList, ConnectGuideModal, AddMcpModal, SettingsModal, LogViewerModal, ToolInspectorModal
 ├── src-tauri/                          # Tauri v2 Rust host shell
-│   ├── src/lib.rs                      # CSPRNG token enforcement, cross-OS Node discovery, OTA lifecycle
-│   ├── tauri.conf.json                 # Strict CSP, LTO/strip profile, updater pubkey & endpoints
-│   ├── tauri.updater.conf.json         # Release override enabling createUpdaterArtifacts in CI
-│   ├── icons/                          # Cross-platform icons (.ico, .icns, .png)
-│   └── capabilities/default.json       # Least-privilege main-window Tauri capabilities
+│   ├── src/lib.rs                      # OS CSPRNG token (`getrandom`), system tray, sidecar lifecycle & OTA commands
+│   ├── Cargo.toml                      # Release LTO/strip profile & dependencies
+│   ├── tauri.conf.json                 # Strict CSP, bundle resources, updater pubkey & window config
+│   ├── tauri.updater.conf.json         # Signed OTA updater build override
+│   ├── icons/                          # Cross-platform icons (.ico, .icns, .png, tray-template.png)
+│   └── capabilities/default.json       # Least-privilege window capabilities
 ├── tsconfig.json                       # Strict TypeScript config for Svelte 5 frontend
 ├── tsconfig.sidecar.json               # TypeScript checkJs config for Node.js sidecar
-└── vite.config.js                      # Vite config injecting __APP_VERSION__ + local dev proxy
+└── vite.config.js                      # Vite build & local dev proxy config
 ```
