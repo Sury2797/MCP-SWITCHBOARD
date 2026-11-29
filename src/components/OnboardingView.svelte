@@ -12,7 +12,6 @@
   import StarBorder from '../lib/primitives/StarBorder.svelte';
   import DotGrid from '../lib/primitives/DotGrid.svelte';
   import { spotlight } from '../lib/primitives/spotlight';
-  import { magnet } from '../lib/primitives/magnet';
   import { BACKDROP_FADE, SLIDING_PILL_TRANSITION, STEP_SLIDE, measureSlidingPill } from '../lib/motion';
   import { api } from '../lib/api';
   import { buildClientGuide, CLIENT_TABS, type ClientPreset, type ClientCategory } from '../lib/clientSnippets';
@@ -777,7 +776,7 @@
                   {@const isLive = srv.enabled && !isConn}
                   <div
                     use:spotlight
-                    class="relative rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white/85 dark:bg-graphite-950/85 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-[1px] {isLive
+                    class="relative rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-3 bg-white/85 dark:bg-graphite-950/85 backdrop-blur-md transition-[border-color,box-shadow] duration-200 {isLive
                       ? 'border-emerald-500/40 dark:border-emerald-400/30 shadow-xs'
                       : isConn
                         ? 'connect-shimmer border-amber-500/45 dark:border-amber-400/35 shadow-xs'
@@ -913,7 +912,7 @@
                     use:spotlight
                     aria-pressed={selected}
                     onclick={() => (selectedClient = client.id)}
-                    class="relative w-full text-left rounded-xl border px-3 py-2 flex items-center justify-between gap-2.5 bg-white/85 dark:bg-graphite-950/85 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-[0.5px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-graphite-950/35 dark:focus-visible:ring-white/40 {selected
+                    class="relative w-full text-left rounded-xl border px-3 py-2 flex items-center justify-between gap-2.5 bg-white/85 dark:bg-graphite-950/85 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-graphite-950/35 dark:focus-visible:ring-white/40 {selected
                       ? 'border-graphite-900/55 dark:border-white/40 ring-1 ring-graphite-900/15 dark:ring-white/20 shadow-xs'
                       : 'border-graphite-200/80 dark:border-white/[0.08] hover:border-graphite-300 dark:hover:border-white/[0.16]'}"
                   >
@@ -954,7 +953,7 @@
                 ? `${PLAYGROUND_CLIENTS.find((c) => c.id === selectedClient)?.label ?? 'Client'} receives ${simTotals.totalTools} live tools over 1 unified URL.`
                 : 'Tip: Toggle any simulated server ON to watch packets route through the hub.'}
             </p>
-            <div use:magnet={0.14}>
+            <div>
               <Button variant="primary" size="md" onclick={() => goToStep(2)}>
                 <span>Continue to System Check</span>
               </Button>
@@ -1110,7 +1109,7 @@
                   {servers.length} configured {servers.length === 1 ? 'server' : 'servers'} ready
                 </span>
               {/if}
-              <div use:magnet={0.14}>
+              <div>
                 <Button variant="primary" size="md" onclick={() => goToStep(3)}>
                   <span>Continue to Connect &amp; Launch</span>
                 </Button>
@@ -1372,7 +1371,7 @@
             <Button variant="secondary" size="sm" onclick={() => goToStep(2)}>
               <span>Back</span>
             </Button>
-            <div use:magnet={0.16} class="relative rounded-lg">
+            <div class="relative rounded-lg">
               <Button variant="primary" size="md" onclick={onComplete}>
                 <span>Launch Switchboard</span>
               </Button>

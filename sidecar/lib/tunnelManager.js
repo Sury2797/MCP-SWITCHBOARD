@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { checkBinary, getInstallHint, killProcessTree, spawnManaged } from './processUtils.js';
+import { checkBinary, getInstallHint, killProcessTree, mergePlatformEnv, spawnManaged } from './processUtils.js';
 
 const TRY_CLOUDFLARE_REGEX = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
 
@@ -67,15 +67,18 @@ export class TunnelManager extends EventEmitter {
     }
 
     let args;
+    let extraEnv = null;
     if (this.mode === 'named') {
       const token = String(settings.namedTunnelToken || '').trim();
       const name = String(settings.namedTunnelName || '').trim();
       const domain = String(settings.namedTunnelDomain || '').trim();
 
       if (token) {
-        args = ['tunnel', 'run', '--token', token];
+        // Pass token via environment so secrets never appear in OS process command-line listings
+        args = ['tunnel', '--no-autoupdate', 'run'];
+        extraEnv = { TUNNEL_TOKEN: token };
       } else if (name) {
-        args = ['tunnel', 'run', '--url', `http://127.0.0.1:${localPort}`, name];
+        args = ['tunnel', '--no-autoupdate', 'run', '--url', `http://127.0.0.1:${localPort}`, name];
       } else {
         this.status = 'error';
         this.error = 'Named Tunnel mode requires either a Cloudflare Tunnel Token or a Named Tunnel name in Settings.';
@@ -101,6 +104,7 @@ export class TunnelManager extends EventEmitter {
 
     const proc = spawnManaged(probe.binary || 'cloudflared', args, {
       stdio: ['ignore', 'pipe', 'pipe'],
+      ...(extraEnv ? { env: mergePlatformEnv(extraEnv) } : {}),
     });
     this.proc = proc;
 

@@ -129,13 +129,20 @@ impl Drop for SidecarState {
     }
 }
 
-/// Generate a 256-bit per-launch control token seeded from the OS CSPRNG via std RandomState.
+/// Generate a 256-bit per-launch control token from the OS CSPRNG.
 fn generate_control_token() -> String {
+    let mut bytes = [0u8; 32];
+    if getrandom::getrandom(&mut bytes).is_err() {
+        for (idx, chunk) in bytes.chunks_exact_mut(8).enumerate() {
+            let mut hasher = RandomState::new().build_hasher();
+            hasher.write_u64((idx as u64) ^ u64::from(std::process::id()));
+            chunk.copy_from_slice(&hasher.finish().to_ne_bytes());
+        }
+    }
     let mut token = String::with_capacity(64);
-    for idx in 0..4u64 {
-        let mut hasher = RandomState::new().build_hasher();
-        hasher.write_u64(idx ^ u64::from(std::process::id()));
-        token.push_str(&format!("{:016x}", hasher.finish()));
+    for byte in bytes {
+        use std::fmt::Write;
+        let _ = write!(token, "{byte:02x}");
     }
     token
 }

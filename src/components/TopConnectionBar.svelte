@@ -4,7 +4,7 @@
   import Switch from '../lib/primitives/Switch.svelte';
   import Button from '../lib/primitives/Button.svelte';
   import ThemeToggleButton from '../lib/primitives/ThemeToggleButton.svelte';
-  import { magnet } from '../lib/primitives/magnet';
+  import OrbLoader from '../lib/primitives/OrbLoader.svelte';
   import type { ThemeMode, TunnelState } from '../lib/types';
 
   interface Props {
@@ -130,13 +130,14 @@
               {:else if isLive}
                 <span class="live-pulse-halo absolute inset-0 rounded-full bg-emerald-500/45 dark:bg-emerald-400/45"></span>
               {/if}
-              <span class="relative h-1.5 w-1.5 rounded-full {statusMeta.dot} {isLive ? 'shadow-[0_0_8px_rgba(16,185,129,0.7)] dark:shadow-[0_0_10px_rgba(52,211,153,0.75)]' : ''}"></span>
+              <span class="relative h-1.5 w-1.5 rounded-full {statusMeta.dot}"></span>
             </span>
             {statusMeta.text}
           </span>
           <Switch
             checked={tunnelOn}
             starting={isStarting}
+            disconnecting={tunnelBusy && isLive}
             error={isError}
             disabled={tunnelBusy}
             label="Toggle Cloudflare HTTPS Tunnel"
@@ -157,6 +158,7 @@
             onclick={onOpenSettings}
             title="Settings"
             aria-label="Open settings"
+            class="!rounded-full"
           >
             <StreamlineIcon name="Settings" size={14} />
           </Button>
@@ -178,10 +180,10 @@
     <!-- Row 2: Unified Endpoint Bar + 1-Click Copy -->
     <div class="flex items-center gap-2 sm:gap-2.5">
       <div
-        class="relative flex-1 min-w-0 h-9 flex items-center gap-2.5 rounded-lg border px-3 sm:px-3.5 overflow-hidden transition-[border-color,box-shadow] duration-200 {isLive
-          ? 'border-emerald-500/40 dark:border-emerald-400/35 bg-white/95 dark:bg-graphite-950 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03),0_0_0_1px_rgba(16,185,129,0.08),0_0_16px_-5px_rgba(16,185,129,0.28)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_1px_rgba(52,211,153,0.12),0_0_20px_-5px_rgba(16,185,129,0.3)]'
+        class="relative flex-1 min-w-0 h-9 flex items-center gap-2.5 rounded-lg border px-3 sm:px-3.5 overflow-hidden transition-[border-color,background-color,box-shadow] duration-200 {isLive
+          ? 'border-graphite-300/90 dark:border-white/[0.14] bg-white/95 dark:bg-graphite-950 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_-1px_0_rgba(255,255,255,0.03)]'
           : isStarting
-            ? 'connect-shimmer border-amber-500/35 dark:border-amber-400/30 bg-graphite-50/90 dark:bg-graphite-950 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]'
+            ? 'connect-shimmer border-graphite-300/85 dark:border-white/[0.12] bg-graphite-50/90 dark:bg-graphite-950 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)]'
             : 'border-graphite-200/80 dark:border-white/[0.09] bg-graphite-50/90 dark:bg-graphite-950 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),inset_0_-1px_0_rgba(255,255,255,0.03)]'}"
       >
         <span
@@ -192,12 +194,12 @@
               : 'text-graphite-500 dark:text-graphite-400'}"
         >
           {#if isStarting}
-            <span class="h-2.5 w-2.5 rounded-full border-[1.5px] border-amber-500/25 border-t-amber-600 dark:border-amber-400/25 dark:border-t-amber-300 connect-arc-spin"></span>
+            <OrbLoader size={11} tone="amber" />
             TUNNEL
           {:else}
             <span
               class="h-1.5 w-1.5 rounded-full {isLive
-                ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:shadow-[0_0_10px_rgba(52,211,153,0.8)]'
+                ? 'bg-emerald-500'
                 : 'bg-graphite-400 dark:bg-graphite-500'}"
             ></span>
             {isLive ? 'HTTPS' : 'LOCAL'}
@@ -208,7 +210,7 @@
           <span class="font-mono">{displayUrl}</span>
         </div>
       </div>
-      <div use:magnet={0.14} class="shrink-0">
+      <div class="shrink-0">
         <Button variant="primary" size="sm" onclick={handleCopy}>
           {#if copied}
             <StreamlineIcon name="Check" size={13} class="text-graphite-100 dark:text-graphite-900" />

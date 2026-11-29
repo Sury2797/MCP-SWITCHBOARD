@@ -36,7 +36,7 @@
     clearTimeout(copiedTimer);
   });
 
-  let appVersion = $state(typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.2');
+  let appVersion = $state(typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.3');
   $effect(() => {
     if (open) {
       void getAppVersion().then((v) => {
@@ -56,6 +56,7 @@
   let mcpAuthToken = $state('');
   let showAuthToken = $state(false);
   let saving = $state(false);
+  let saveError = $state<string | null>(null);
 
   // In-app updater state
   let checkingUpdate = $state(false);
@@ -98,6 +99,7 @@
   $effect(() => {
     if (!open) return;
     copiedConfigPath = false;
+    saveError = null;
     void tick().then(() => dialogEl?.focus());
     if (!settings) return;
     tunnelMode = settings.tunnelMode || 'quick';
@@ -143,19 +145,22 @@
   async function handleSubmit(e: SubmitEvent): Promise<void> {
     e.preventDefault();
     saving = true;
+    saveError = null;
     try {
       await onSave({
         tunnelMode,
         autoStartTunnel,
         closeToTray,
         startAtOnboarding,
-        port: Number(port) || 8000,
+        port: Number(port),
         namedTunnelToken: namedTunnelToken.trim(),
         namedTunnelName: namedTunnelName.trim(),
         namedTunnelDomain: namedTunnelDomain.trim(),
         mcpAuthToken: mcpAuthToken.trim(),
       });
       onClose();
+    } catch (err) {
+      saveError = err instanceof Error ? err.message : 'Unable to save settings.';
     } finally {
       saving = false;
     }
@@ -494,6 +499,13 @@
             >
               <StreamlineIcon name={copiedConfigPath ? 'Check' : 'Copy'} size={12} class={copiedConfigPath ? 'text-graphite-700 dark:text-graphite-300' : ''} />
             </Button>
+          </div>
+        {/if}
+
+        {#if saveError}
+          <div class="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+            <StreamlineIcon name="AlertCircle" size={14} class="shrink-0 text-rose-500" />
+            <span class="break-words">{saveError}</span>
           </div>
         {/if}
 

@@ -298,8 +298,12 @@ export class ConfigStore {
         const safeServers = {};
         if (parsed.mcpServers && typeof parsed.mcpServers === 'object' && !Array.isArray(parsed.mcpServers)) {
           for (const [key, val] of Object.entries(parsed.mcpServers)) {
-            if (!FORBIDDEN_NAMES.has(key) && val && typeof val === 'object') {
-              safeServers[key] = val;
+            if (FORBIDDEN_NAMES.has(key) || !val || typeof val !== 'object') continue;
+            try {
+              const safeName = assertSafeServerName(key);
+              safeServers[safeName] = normalizeServerEntry(val);
+            } catch (entryErr) {
+              console.error(`[ConfigStore] Skipping invalid server entry "${key}":`, entryErr.message);
             }
           }
         }
@@ -307,9 +311,20 @@ export class ConfigStore {
           parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings)
             ? parsed.settings
             : {};
+        const parsedPort = Number(loadedSettings.port);
+        const sanitizedPort =
+          Number.isInteger(parsedPort) && parsedPort >= 8000 && parsedPort <= 8010
+            ? parsedPort
+            : defaults.settings.port;
         return {
           version: 1,
-          settings: { ...defaults.settings, ...loadedSettings },
+          settings: {
+            ...defaults.settings,
+            ...loadedSettings,
+            port: sanitizedPort,
+            theme: loadedSettings.theme === 'light' ? 'light' : 'dark',
+            tunnelMode: loadedSettings.tunnelMode === 'named' ? 'named' : 'quick',
+          },
           mcpServers: safeServers,
         };
       }
@@ -348,9 +363,10 @@ export class ConfigStore {
       if (!ALLOWED_SETTING_KEYS.has(key)) continue;
       if (key === 'port') {
         const parsedPort = Number(val);
-        if (Number.isInteger(parsedPort) && parsedPort >= 8000 && parsedPort <= 8010) {
-          cleanPatch.port = parsedPort;
+        if (!Number.isInteger(parsedPort) || parsedPort < 8000 || parsedPort > 8010) {
+          throw new Error('Local Listener Port must be a whole number between 8000 and 8010.');
         }
+        cleanPatch.port = parsedPort;
       } else if (key === 'theme') {
         cleanPatch.theme = val === 'light' ? 'light' : 'dark';
       } else if (key === 'tunnelMode') {

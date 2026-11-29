@@ -120,7 +120,7 @@ function requireMcpAuth(req, res, next) {
 }
 
 app.use(['/mcp', '/sse', '/messages'], mcpCors, requireMcpAuth);
-app.use('/health', cors({ origin: true }));
+app.use('/health', cors({ origin: (origin, cb) => cb(null, !origin || isLocalOrigin(origin)) }));
 app.use(['/icon.png', '/apple-touch-icon.png', '/favicon.ico'], cors({ origin: true }));
 app.use('/api', cors({
   origin: (origin, cb) => cb(null, !origin || isLocalOrigin(origin)),
@@ -212,7 +212,7 @@ function createAggregatedMcpServer() {
     {
       name: 'mcp-switchboard',
       title: 'MCP Switchboard',
-      version: '1.0.2',
+      version: '1.0.3',
       description: 'Dynamic MCP multiplexer and Cloudflare HTTPS tunnel switchboard.',
       icons: getMcpServerIcons(tunnelManager.getState().publicUrl),
     },
@@ -350,13 +350,17 @@ app.get('/.well-known/*', (_req, res) => {
 
 app.get('/health', (_req, res) => {
   const summary = mcpManager.getSummary();
+  const tunnelState = tunnelManager.getState();
   res.json({
     ok: true,
     service: 'mcp-switchboard',
     port: boundPort,
     endpoint: `http://localhost:${boundPort}/mcp`,
     authRequired: Boolean(String(configStore.getSettings().mcpAuthToken || '').trim()),
-    tunnel: tunnelManager.getState(),
+    tunnel: {
+      status: tunnelState.status,
+      mode: tunnelState.mode,
+    },
     activeServers: summary.totals.activeServers,
     totalTools: summary.totals.totalTools,
     totalTokens: summary.totals.totalTokens,

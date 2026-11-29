@@ -4,7 +4,7 @@ import type { UpdateCheckResult, UpdateProgress } from './types';
 let activeUpdate: Update | null = null;
 
 function fallbackVersion(): string {
-  return typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.2';
+  return typeof __APP_VERSION__ === 'string' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.3';
 }
 
 function releaseActiveUpdate(): void {

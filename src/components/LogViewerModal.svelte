@@ -91,8 +91,12 @@
 
   async function handleClear(): Promise<void> {
     if (!server) return;
-    await api.clearServerLogs(server.name);
-    logs = [];
+    try {
+      await api.clearServerLogs(server.name);
+      logs = [];
+    } catch {
+      onNotify('Unable to clear logs', 'error');
+    }
   }
 </script>
 

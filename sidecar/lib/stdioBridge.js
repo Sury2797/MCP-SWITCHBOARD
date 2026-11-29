@@ -85,7 +85,7 @@ export async function runStdioBridge(argv = process.argv) {
     {
       name: 'mcp-switchboard',
       title: 'MCP Switchboard',
-      version: '1.0.2',
+      version: '1.0.3',
       description: 'Dynamic MCP multiplexer bridge (STDIO -> Switchboard HTTP).',
       icons: getMcpServerIcons(),
     },
@@ -105,7 +105,7 @@ export async function runStdioBridge(argv = process.argv) {
     connectingPromise = (async () => {
       const targetUrl = await discoverSwitchboardUrl(explicitUrl);
       const client = new Client(
-        { name: 'mcp-switchboard-stdio-bridge', version: '1.0.2' },
+        { name: 'mcp-switchboard-stdio-bridge', version: '1.0.3' },
         { capabilities: {} }
       );
       const transport = new StreamableHTTPClientTransport(

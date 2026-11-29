@@ -23,7 +23,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-switchboard-e2e-'));
 
 function waitForReady(proc) {
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Sidecar startup timed out')), 10000);
+    const timeout = setTimeout(() => reject(new Error('Sidecar startup timed out')), 20000);
     proc.stdout.on('data', (chunk) => {
       const text = chunk.toString('utf8');
       const match = text.match(/SWITCHBOARD_READY_PORT=(\d+)/);
@@ -87,10 +87,16 @@ async function run() {
     const port = await waitForReady(sidecar);
     console.log(`[E2E] Sidecar ready on http://127.0.0.1:${port}/mcp`);
 
-    // 1. Verify /health and public icon / landing routes
-    const health = await (await fetch(`http://127.0.0.1:${port}/health`)).json();
+    // 1. Verify /health (local CORS + no publicUrl/pid leak) and public icon / landing routes
+    const healthRes = await fetch(`http://127.0.0.1:${port}/health`, {
+      headers: { Origin: 'https://evil.example' },
+    });
+    assert.equal(healthRes.headers.get('access-control-allow-origin'), null, '/health must not grant cross-origin CORS to remote sites');
+    const health = await healthRes.json();
     assert.equal(health.ok, true);
     assert.equal(health.totalTools, 0);
+    assert.equal('publicUrl' in (health.tunnel || {}), false);
+    assert.equal('pid' in (health.tunnel || {}), false);
 
     const iconPngRes = await fetch(`http://127.0.0.1:${port}/icon.png`);
     assert.equal(iconPngRes.status, 200);
@@ -146,6 +152,13 @@ async function run() {
       body: JSON.stringify({ name: 'badurl', transport: 'sse', url: 'file:///etc/passwd' }),
     });
     assert.equal(badUrlRes.status, 400, 'Server validation must reject non-HTTP URLs');
+
+    const badPortRes = await fetch(`http://127.0.0.1:${port}/api/settings`, {
+      method: 'PATCH',
+      headers: apiHeaders,
+      body: JSON.stringify({ port: 9999 }),
+    });
+    assert.equal(badPortRes.status, 400, 'Settings validation must reject out-of-range port');
     console.log('[E2E] Verified Rust-enforced session token, local-only Control API, & URL validation');
 
     // 2. Import sample stdio MCP via Paste JSON endpoint

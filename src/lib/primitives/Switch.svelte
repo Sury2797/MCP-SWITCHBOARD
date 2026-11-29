@@ -49,7 +49,7 @@
     }
     if (checked) {
       return isStatus
-        ? 'border-emerald-600 bg-emerald-600 dark:border-emerald-500 dark:bg-emerald-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_0_10px_-2px_rgba(16,185,129,0.38)]'
+        ? 'border-emerald-600 bg-emerald-600 dark:border-emerald-500 dark:bg-emerald-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.12)]'
         : 'border-graphite-950 bg-graphite-950 dark:border-graphite-100 dark:bg-graphite-100 shadow-[inset_0_1px_2px_rgba(0,0,0,0.12)]';
     }
     if (isStatus && error) {
